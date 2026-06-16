@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+
+<style>
+body{
+    width:220px;
+    padding:10px;
+}
+
+button,
+select{
+    width:100%;
+    margin-bottom:8px;
+}
+</style>
+
+</head>
+
+<body>
+
+<button id="readBtn">▶ Đọc</button>
+
+<button id="pauseBtn">⏸ Tạm dừng</button>
+
+<button id="resumeBtn">▶ Tiếp tục</button>
+
+<button id="stopBtn">⏹ Dừng</button>
+
+<button id="translateBtn">🌐 Dịch</button>
+
+<button id="resetProgressBtn">
+    Reset Progress
+</button>
+
+<button id="clearCacheBtn">
+    Clear Cache
+</button>
+
+<button id="stopTranslateBtn">
+Dừng dịch
+</button>
+
+<button id="readVi">
+    Đọc bản dịch
+</button>
+
+<div id="progress">
+    Chưa dịch
+</div>
+
+<select id="speedSelect">
+    <option value="0.8">0.8x</option>
+    <option value="1" selected>1.0x</option>
+    <option value="1.2">1.2x</option>
+    <option value="1.5">1.5x</option>
+    <option value="2">2.0x</option>
+</select>
+
+<script src="popup.js"></script>
+
+</body>
+</html>
