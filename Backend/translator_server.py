@@ -20,6 +20,8 @@ model = AutoModelForSeq2SeqLM.from_pretrained(
     MODEL_NAME
 )
 
+print(model.generation_config)
+
 print("Model loaded!")
 
 @app.route("/translate", methods=["POST"])

@@ -3,6 +3,33 @@ let stopTranslation = false;
 let resumeIndex = 0;
 let readingRate = 1.0;
 
+function createTranslationElement(text){
+
+    let vi =
+    document.createElement("p");
+
+    vi.className =
+    "translated-text";
+
+    vi.innerText =
+    text;
+
+    vi.style.color =
+    "#00ff99";
+
+    vi.style.fontStyle =
+    "italic";
+
+    vi.style.marginTop =
+    "5px";
+
+    vi.style.marginBottom =
+    "20px";
+
+    return vi;
+
+}
+
 chrome.storage.local.get(
     ["speed"],
     (data)=>{
@@ -202,25 +229,9 @@ chrome.runtime.onMessage.addListener(
                     );
 
                     let vi =
-                    document.createElement("p");
-
-                    vi.className =
-                    "translated-text";
-
-                    vi.innerText =
-                    cached[cacheKey];
-
-                    vi.style.color =
-                    "#00ff99";
-
-                    vi.style.fontStyle =
-                    "italic";
-
-                    vi.style.marginTop =
-                    "5px";
-
-                    vi.style.marginBottom =
-                    "20px";
+                    createTranslationElement(
+                        cached[cacheKey]
+                    );
 
                     p.insertAdjacentElement(
                         "afterend",
@@ -302,15 +313,6 @@ chrome.runtime.onMessage.addListener(
                 .replace(/"\./g,'".')
                 .replace(/\.\s+"/g,'. "');
                     
-                let vi =
-                document.createElement("p");
-                    
-                vi.className =
-                "translated-text";
-                    
-                vi.innerText =
-                finalTranslation;
-
                 if(
                     finalTranslation &&
                     finalTranslation.trim()
@@ -323,17 +325,10 @@ chrome.runtime.onMessage.addListener(
                 
                 }
 
-                vi.style.color =
-                "#00ff99";
-
-                vi.style.fontStyle =
-                "italic";
-
-                vi.style.marginTop =
-                "5px";
-
-                vi.style.marginBottom =
-                "20px";
+                let vi =
+                createTranslationElement(
+                    finalTranslation
+                );
 
                 p.insertAdjacentElement(
                     "afterend",
