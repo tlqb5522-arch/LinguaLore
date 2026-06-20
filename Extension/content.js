@@ -384,7 +384,8 @@ chrome.runtime.onMessage.addListener(
 
     return;
 }
-    if(message.action==="read"){
+
+function readEnglish(){
 
         let stories =
         document.querySelectorAll(
@@ -457,6 +458,11 @@ chrome.runtime.onMessage.addListener(
             speech
         );
 
+    }
+
+    if(message.action==="read"){
+        readEnglish();
+        return;
     }
 
     if(message.action==="readVi"){
