@@ -465,8 +465,10 @@ function readEnglish(){
         return;
     }
 
-    if(message.action==="readVi"){
+function readVietnamese(){
 
+    console.log("readVietnamese called");
+    
     let text = "";
 
     document
@@ -529,8 +531,13 @@ function readEnglish(){
     speechSynthesis.speak(
         speech
     );
-
-    return;
 }
 
-});
+if(message.action==="readVi"){
+    
+    readVietnamese();
+        
+    return;
+}
+}
+);
