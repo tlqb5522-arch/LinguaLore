@@ -138,6 +138,148 @@ async function saveCachedTranslation(
 
 }
 
+function createCacheKey(index){
+
+    return (
+        location.pathname +
+        "_para_" +
+        index
+    );
+
+}
+
+function readEnglish(){
+
+    let text = "";
+
+    document
+    .querySelectorAll(
+        ".userstuff p:not(.translated-text)"
+    )
+    .forEach(p=>{
+
+        text +=
+        p.innerText + "\n";
+
+    });
+
+    if(!text.trim()){
+
+        alert(
+            "Không tìm thấy nội dung truyện"
+        );
+
+        return;
+
+    }
+
+    speechSynthesis.cancel();
+
+    let speech =
+    new SpeechSynthesisUtterance(
+        text
+    );
+
+    speech.lang =
+    "en-US";
+
+    const voices =
+    speechSynthesis.getVoices();
+
+    let zira =
+    voices.find(
+        v =>
+        v.name.includes("Zira")
+    );
+
+    if(zira){
+
+        speech.voice =
+        zira;
+
+    }
+
+    speech.rate =
+    readingRate;
+
+    speech.pitch = 1;
+
+    speech.volume = 1;
+
+    speechSynthesis.speak(
+        speech
+    );
+
+}
+
+function readVietnamese(){
+
+    console.log("readVietnamese called");
+    
+    let text = "";
+
+    document
+    .querySelectorAll(
+        ".translated-text"
+    )
+    .forEach(p=>{
+
+        text +=
+        p.innerText + "\n";
+
+    });
+
+    if(!text.trim()){
+
+        alert(
+            "Chưa có bản dịch để đọc"
+        );
+
+        return;
+    }
+
+    speechSynthesis.cancel();
+
+    let speech =
+    new SpeechSynthesisUtterance(
+        text
+    );
+
+    speech.lang =
+    "vi-VN";
+
+    const voices =
+    speechSynthesis.getVoices();
+
+    let viVoice =
+    voices.find(
+        v =>
+            v.name.includes("An")
+    );
+
+    if(viVoice){
+
+        speech.voice =
+        viVoice;
+
+        console.log(
+            "Using voice:",
+            viVoice.name
+        );
+    }
+
+    speech.rate =
+    readingRate;
+
+    speech.pitch = 1;
+
+    speech.volume = 1;
+
+    speechSynthesis.speak(
+        speech
+    );
+}
+
 chrome.runtime.onMessage.addListener(
 (message,sender,response)=>{
     
@@ -266,9 +408,7 @@ chrome.runtime.onMessage.addListener(
             p.innerText.trim();
             
             const cacheKey =
-            location.pathname +
-            "_para_" +
-            index;
+            createCacheKey(index);
 
             console.log(
                 "RAW:",
@@ -419,142 +559,11 @@ chrome.runtime.onMessage.addListener(
     return;
 }
 
-function readEnglish(){
-
-    let text = "";
-
-    document
-    .querySelectorAll(
-        ".userstuff p:not(.translated-text)"
-    )
-    .forEach(p=>{
-
-        text +=
-        p.innerText + "\n";
-
-    });
-
-    if(!text.trim()){
-
-        alert(
-            "Không tìm thấy nội dung truyện"
-        );
-
-        return;
-
-    }
-
-    speechSynthesis.cancel();
-
-    let speech =
-    new SpeechSynthesisUtterance(
-        text
-    );
-
-    speech.lang =
-    "en-US";
-
-    const voices =
-    speechSynthesis.getVoices();
-
-    let zira =
-    voices.find(
-        v =>
-        v.name.includes("Zira")
-    );
-
-    if(zira){
-
-        speech.voice =
-        zira;
-
-    }
-
-    speech.rate =
-    readingRate;
-
-    speech.pitch = 1;
-
-    speech.volume = 1;
-
-    speechSynthesis.speak(
-        speech
-    );
-
-}
 
     if(message.action==="read"){
         readEnglish();
         return;
     }
-
-function readVietnamese(){
-
-    console.log("readVietnamese called");
-    
-    let text = "";
-
-    document
-    .querySelectorAll(
-        ".translated-text"
-    )
-    .forEach(p=>{
-
-        text +=
-        p.innerText + "\n";
-
-    });
-
-    if(!text.trim()){
-
-        alert(
-            "Chưa có bản dịch để đọc"
-        );
-
-        return;
-    }
-
-    speechSynthesis.cancel();
-
-    let speech =
-    new SpeechSynthesisUtterance(
-        text
-    );
-
-    speech.lang =
-    "vi-VN";
-
-    const voices =
-    speechSynthesis.getVoices();
-
-    let viVoice =
-    voices.find(
-        v =>
-            v.name.includes("An")
-    );
-
-    if(viVoice){
-
-        speech.voice =
-        viVoice;
-
-        console.log(
-            "Using voice:",
-            viVoice.name
-        );
-    }
-
-    speech.rate =
-    readingRate;
-
-    speech.pitch = 1;
-
-    speech.volume = 1;
-
-    speechSynthesis.speak(
-        speech
-    );
-}
 
 if(message.action==="readVi"){
     
