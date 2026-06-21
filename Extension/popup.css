@@ -64,6 +64,14 @@ select{
     color:white;
 }
 
+#clearBtn{
+    background:#f39c12;
+}
+
+#clearBtn:hover{
+    opacity:0.9;
+}
+
 #resetProgressBtn,
 #clearCacheBtn{
     background:#e74c3c;

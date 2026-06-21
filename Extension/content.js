@@ -30,20 +30,6 @@ function createTranslationElement(text){
 
 }
 
-chrome.storage.local.get(
-    ["speed"],
-    (data)=>{
-
-        if(data.speed){
-
-            readingRate =
-            data.speed;
-
-        }
-
-    }
-);
-
 async function translateSentences(sentences){
 
     let translatedSentences = [];
@@ -138,6 +124,17 @@ async function saveCachedTranslation(
 
 }
 
+async function getResumeIndex(){
+
+    const saved =
+    await chrome.storage.local.get(
+        "lastIndex"
+    );
+
+    return saved.lastIndex || 0;
+
+}
+
 function createCacheKey(index){
 
     return (
@@ -145,6 +142,42 @@ function createCacheKey(index){
         "_para_" +
         index
     );
+
+}
+
+async function saveResumeIndex(
+    index
+){
+
+    await chrome.storage.local.set({
+        lastIndex:index
+    });
+
+}
+
+function getParagraphData(
+    paragraph,
+    index
+){
+
+    let englishText =
+    paragraph.innerText.trim();
+
+    const cacheKey =
+    location.pathname +
+    "_para_" +
+    index;
+
+    let sentences =
+    englishText.match(
+        /[^.!?]+[.!?]+|[^.!?]+$/g
+    ) || [englishText];
+
+    return {
+        englishText,
+        cacheKey,
+        sentences
+    };
 
 }
 
@@ -280,6 +313,20 @@ function readVietnamese(){
     );
 }
 
+chrome.storage.local.get(
+    ["speed"],
+    (data)=>{
+
+        if(data.speed){
+
+            readingRate =
+            data.speed;
+
+        }
+
+    }
+);
+
 chrome.runtime.onMessage.addListener(
 (message,sender,response)=>{
     
@@ -296,9 +343,13 @@ chrome.runtime.onMessage.addListener(
     }        
      
     if(message.action==="stopTranslation"){
-        
+
+        console.log(
+            "STOP MESSAGE RECEIVED"
+        );
+
         stopTranslation = true;
-        
+
         return;
     }   
 
@@ -370,13 +421,8 @@ chrome.runtime.onMessage.addListener(
 
     (async()=>{
 
-        const saved =
-        await chrome.storage.local.get(
-            "lastIndex"
-        );
-
         resumeIndex =
-        saved.lastIndex || 0;
+        await getResumeIndex();
 
         for(
             let index = resumeIndex;
@@ -404,28 +450,15 @@ chrome.runtime.onMessage.addListener(
                 continue;
             }
 
-            let englishText =
-            p.innerText.trim();
-            
-            const cacheKey =
-            createCacheKey(index);
-
-            console.log(
-                "RAW:",
-                JSON.stringify(englishText)
+            const {
+                englishText,
+                cacheKey,
+                sentences
+            } =
+            getParagraphData(
+                p,
+                index
             );
-
-            if(
-                !englishText ||
-                englishText.length < 3
-            ){
-                continue;
-            }
-            
-            let sentences =
-            englishText.match(
-                /[^.!?]+[.!?]+|[^.!?]+$/g
-            ) || [englishText];
             
             console.log(
                 "Sentence count:",
@@ -475,10 +508,9 @@ chrome.runtime.onMessage.addListener(
                     resumeIndex =
                     index + 1;
 
-                    await chrome.storage.local.set({
-                        lastIndex:
+                    await saveResumeIndex(
                         resumeIndex
-                    });
+                    );
 
                     updateProgress(
                         index + 1,
@@ -524,10 +556,9 @@ chrome.runtime.onMessage.addListener(
                 resumeIndex =
                 index + 1;
 
-                await chrome.storage.local.set({
-                    lastIndex:
+                await saveResumeIndex(
                     resumeIndex
-                });
+                );
 
                 updateProgress(
                     index + 1,

@@ -139,7 +139,11 @@ document.getElementById("clearBtn")
 document.getElementById("stopTranslateBtn")
 .addEventListener("click",()=>{
 
+    console.log("STOP BUTTON CLICKED");
+
     sendAction("stopTranslation");
+
+});
 
  document
 .getElementById(
@@ -148,6 +152,8 @@ document.getElementById("stopTranslateBtn")
 .addEventListener(
     "click",
     async()=>{
+
+        console.log("RESET CLICKED");
 
         await chrome.storage.local.remove(
             "lastIndex"
@@ -167,6 +173,8 @@ document
 .addEventListener(
     "click",
     async()=>{
+
+        console.log("CACHE CLICKED");
 
         const allData =
         await chrome.storage.local.get(
@@ -190,4 +198,3 @@ document
 
     }
 );
-});
