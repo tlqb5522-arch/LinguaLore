@@ -113,6 +113,31 @@ function updateProgress(
 
 }
 
+async function getCachedTranslation(
+    cacheKey
+){
+
+    const cached =
+    await chrome.storage.local.get(
+        cacheKey
+    );
+
+    return cached[cacheKey];
+
+}
+
+async function saveCachedTranslation(
+    cacheKey,
+    translation
+){
+
+    await chrome.storage.local.set({
+        [cacheKey]:
+        translation
+    });
+
+}
+
 chrome.runtime.onMessage.addListener(
 (message,sender,response)=>{
     
@@ -285,12 +310,12 @@ chrome.runtime.onMessage.addListener(
                     englishText.substring(0,50)
                 );
 
-                const cached =
-                await chrome.storage.local.get(
+                const cachedTranslation =
+                await getCachedTranslation(
                     cacheKey
                 );
 
-                if(cached[cacheKey]){
+                if(cachedTranslation){
 
                     console.log(
                         "CACHE HIT:",
@@ -299,7 +324,7 @@ chrome.runtime.onMessage.addListener(
 
                     let vi =
                     createTranslationElement(
-                        cached[cacheKey]
+                        cachedTranslation
                     );
 
                     p.insertAdjacentElement(
@@ -339,10 +364,10 @@ chrome.runtime.onMessage.addListener(
                     finalTranslation.trim()
                 ){
 
-                    await chrome.storage.local.set({
-                        [cacheKey]:
+                    await saveCachedTranslation(
+                        cacheKey,
                         finalTranslation
-                    });
+                    );
                 
                 }
 
