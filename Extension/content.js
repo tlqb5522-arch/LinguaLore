@@ -97,6 +97,22 @@ async function translateSentences(sentences){
 
 }
 
+function updateProgress(
+    current,
+    total
+){
+
+    chrome.runtime.sendMessage(
+        {
+            action:"progress",
+            current,
+            total
+        },
+        ()=>{}
+    );
+
+}
+
 chrome.runtime.onMessage.addListener(
 (message,sender,response)=>{
     
@@ -299,13 +315,9 @@ chrome.runtime.onMessage.addListener(
                         resumeIndex
                     });
 
-                    chrome.runtime.sendMessage(
-                        {
-                            action:"progress",
-                            current:index + 1,
-                            total:paragraphs.length
-                        },
-                        ()=>{}
+                    updateProgress(
+                        index + 1,
+                        paragraphs.length
                     );
                     
                     continue;
@@ -352,21 +364,9 @@ chrome.runtime.onMessage.addListener(
                     resumeIndex
                 });
 
-                chrome.runtime.sendMessage(
-                    {
-                        action:"progress",
-                        current:index + 1,
-                        total:paragraphs.length
-                    },
-                    ()=>{
-                        
-                        if(chrome.runtime.lastError){
-                            
-                            return;
-                        
-                        }
-                    
-                    }
+                updateProgress(
+                    index + 1,
+                    paragraphs.length
                 );
 
             }
