@@ -313,6 +313,57 @@ function readVietnamese(){
     );
 }
 
+async function translateParagraph(
+    paragraph,
+    index
+) {
+
+    const cacheKey =
+        `${location.pathname}_${index}`;
+
+    const cached =
+        await getCachedTranslation(cacheKey);
+
+    if (cached) {
+
+        const translationDiv =
+            createTranslationElement(cached);
+
+        paragraph.insertAdjacentElement(
+            "afterend",
+            translationDiv
+        );
+
+        return {
+            fromCache: true
+        };
+    }
+
+    const translatedText =
+        await translateSentences(
+            paragraph.innerText
+        );
+
+    const translationDiv =
+        createTranslationElement(
+            translatedText
+        );
+
+    paragraph.insertAdjacentElement(
+        "afterend",
+        translationDiv
+    );
+
+    await saveCachedTranslation(
+        cacheKey,
+        translatedText
+    );
+
+    return {
+        fromCache: false
+    };
+}
+
 chrome.storage.local.get(
     ["speed"],
     (data)=>{
