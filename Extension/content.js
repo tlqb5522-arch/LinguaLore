@@ -315,53 +315,31 @@ function readVietnamese(){
 
 async function translateParagraph(
     paragraph,
-    index
+    index,
+    cacheKey
 ) {
 
-    const cacheKey =
-        `${location.pathname}_${index}`;
+    const cachedTranslation =
+    await getCachedTranslation(
+        cacheKey
+    );
 
-    const cached =
-        await getCachedTranslation(cacheKey);
+    if(cachedTranslation){
 
-    if (cached) {
-
-        const translationDiv =
-            createTranslationElement(cached);
+        let vi =
+        createTranslationElement(
+            cachedTranslation
+        );
 
         paragraph.insertAdjacentElement(
             "afterend",
-            translationDiv
+            vi
         );
 
-        return {
-            fromCache: true
-        };
+        return true;
     }
 
-    const translatedText =
-        await translateSentences(
-            paragraph.innerText
-        );
-
-    const translationDiv =
-        createTranslationElement(
-            translatedText
-        );
-
-    paragraph.insertAdjacentElement(
-        "afterend",
-        translationDiv
-    );
-
-    await saveCachedTranslation(
-        cacheKey,
-        translatedText
-    );
-
-    return {
-        fromCache: false
-    };
+    return false;
 }
 
 chrome.storage.local.get(
@@ -534,28 +512,15 @@ chrome.runtime.onMessage.addListener(
                     englishText.substring(0,50)
                 );
 
-                const cachedTranslation =
-                await getCachedTranslation(
+                const usedCache =
+                await translateParagraph(
+                    p,
+                    index,
                     cacheKey
                 );
 
-                if(cachedTranslation){
+                if(usedCache){
 
-                    console.log(
-                        "CACHE HIT:",
-                        index
-                    );
-
-                    let vi =
-                    createTranslationElement(
-                        cachedTranslation
-                    );
-
-                    p.insertAdjacentElement(
-                        "afterend",
-                        vi
-                    );
-                    
                     resumeIndex =
                     index + 1;
 
@@ -567,7 +532,7 @@ chrome.runtime.onMessage.addListener(
                         index + 1,
                         paragraphs.length
                     );
-                    
+
                     continue;
                 }
 
