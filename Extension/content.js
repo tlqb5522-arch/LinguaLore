@@ -326,6 +326,11 @@ async function translateParagraph(
 
     if(cachedTranslation){
 
+        console.log(
+            "CACHE HIT:",
+            index
+        );
+
         let vi =
         createTranslationElement(
             cachedTranslation
