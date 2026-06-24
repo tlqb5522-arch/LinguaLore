@@ -135,16 +135,6 @@ async function getResumeIndex(){
 
 }
 
-function createCacheKey(index){
-
-    return (
-        location.pathname +
-        "_para_" +
-        index
-    );
-
-}
-
 async function saveResumeIndex(
     index
 ){
