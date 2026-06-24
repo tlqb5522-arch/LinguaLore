@@ -178,6 +178,23 @@ function normalizeQuotes(text){
 
 }
 
+function insertTranslation(
+    paragraph,
+    text
+){
+
+    const vi =
+    createTranslationElement(
+        text
+    );
+
+    paragraph.insertAdjacentElement(
+        "afterend",
+        vi
+    );
+
+}
+
 function readEnglish(){
 
     let text = "";
@@ -339,16 +356,11 @@ async function translateParagraph(
             index
         );
 
-        let vi =
-        createTranslationElement(
+        insertTranslation(
+            paragraph,
             cachedTranslation
         );
-
-        paragraph.insertAdjacentElement(
-            "afterend",
-            vi
-        );
-
+       
         return true;
     }
 
@@ -374,14 +386,9 @@ async function translateParagraph(
 
     }
 
-    let vi =
-    createTranslationElement(
+    insertTranslation(
+        paragraph,
         finalTranslation
-    );
-
-    paragraph.insertAdjacentElement(
-        "afterend",
-        vi
     );
 
     return false;
