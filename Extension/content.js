@@ -164,9 +164,7 @@ function getParagraphData(
     paragraph.innerText.trim();
 
     const cacheKey =
-    location.pathname +
-    "_para_" +
-    index;
+    createCacheKey(index);
 
     let sentences =
     englishText.match(
@@ -313,10 +311,21 @@ function readVietnamese(){
     );
 }
 
+function createCacheKey(index){
+
+    return (
+        location.pathname +
+        "_para_" +
+        index
+    );
+
+}
+
 async function translateParagraph(
     paragraph,
     index,
-    cacheKey
+    cacheKey,
+    sentences
 ) {
 
     const cachedTranslation =
@@ -343,6 +352,39 @@ async function translateParagraph(
 
         return true;
     }
+
+    let finalTranslation =
+    await translateSentences(
+        sentences
+    );
+
+    finalTranslation =
+    finalTranslation
+    .replace(/"\s+"/g,'" ')
+    .replace(/"\./g,'".')
+    .replace(/\.\s+"/g,'. "');
+
+    if(
+        finalTranslation &&
+        finalTranslation.trim()
+    ){
+
+        await saveCachedTranslation(
+            cacheKey,
+            finalTranslation
+        );
+
+    }
+
+    let vi =
+    createTranslationElement(
+        finalTranslation
+    );
+
+    paragraph.insertAdjacentElement(
+        "afterend",
+        vi
+    );
 
     return false;
 }
@@ -517,61 +559,11 @@ chrome.runtime.onMessage.addListener(
                     englishText.substring(0,50)
                 );
 
-                const usedCache =
                 await translateParagraph(
                     p,
                     index,
-                    cacheKey
-                );
-
-                if(usedCache){
-
-                    resumeIndex =
-                    index + 1;
-
-                    await saveResumeIndex(
-                        resumeIndex
-                    );
-
-                    updateProgress(
-                        index + 1,
-                        paragraphs.length
-                    );
-
-                    continue;
-                }
-
-                let finalTranslation =
-                await translateSentences(
+                    cacheKey,
                     sentences
-                );
-                
-                finalTranslation =
-                finalTranslation
-                .replace(/"\s+"/g,'" ')
-                .replace(/"\./g,'".')
-                .replace(/\.\s+"/g,'. "');
-                    
-                if(
-                    finalTranslation &&
-                    finalTranslation.trim()
-                ){
-
-                    await saveCachedTranslation(
-                        cacheKey,
-                        finalTranslation
-                    );
-                
-                }
-
-                let vi =
-                createTranslationElement(
-                    finalTranslation
-                );
-
-                p.insertAdjacentElement(
-                    "afterend",
-                    vi
                 );
 
                 resumeIndex =
@@ -593,7 +585,7 @@ chrome.runtime.onMessage.addListener(
                     "TRANSLATE ERROR:",
                     error
                 );
-
+            
             }
 
         }
