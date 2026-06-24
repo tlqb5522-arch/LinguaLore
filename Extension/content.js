@@ -3,30 +3,104 @@ let stopTranslation = false;
 let resumeIndex = 0;
 let readingRate = 1.0;
 
-function createTranslationElement(text){
+// ====================
+// Cache Helpers
+// ====================
 
-    let vi =
-    document.createElement("p");
+function createCacheKey(index){
 
-    vi.className =
-    "translated-text";
+    return (
+        location.pathname +
+        "_para_" +
+        index
+    );
 
-    vi.innerText =
-    text;
+}
 
-    vi.style.color =
-    "#00ff99";
+async function getCachedTranslation(
+    cacheKey
+){
 
-    vi.style.fontStyle =
-    "italic";
+    const cached =
+    await chrome.storage.local.get(
+        cacheKey
+    );
 
-    vi.style.marginTop =
-    "5px";
+    return cached[cacheKey];
 
-    vi.style.marginBottom =
-    "20px";
+}
 
-    return vi;
+async function saveCachedTranslation(
+    cacheKey,
+    translation
+){
+    
+    await chrome.storage.local.set({
+        [cacheKey]:
+        translation
+    });
+
+}
+
+// ====================
+// Resume Helpers
+// ====================
+
+async function getResumeIndex(){
+
+    const saved =
+    await chrome.storage.local.get(
+        "lastIndex"
+    );
+
+    return saved.lastIndex || 0;
+
+}
+
+async function saveResumeIndex(
+    index
+){
+
+    await chrome.storage.local.set({
+        lastIndex:index
+    });
+
+}
+
+// ====================
+// Translation Helpers
+// ====================
+
+function normalizeQuotes(text){
+
+    return text
+        .replace(/"\s+"/g,'" ')
+        .replace(/"\./g,'".')
+        .replace(/\.\s+"/g,'. "');
+
+}
+
+function getParagraphData(
+    paragraph,
+    index
+){
+
+    let englishText =
+    paragraph.innerText.trim();
+
+    const cacheKey =
+    createCacheKey(index);
+
+    let sentences =
+    englishText.match(
+        /[^.!?]+[.!?]+|[^.!?]+$/g
+    ) || [englishText];
+
+    return {
+        englishText,
+        cacheKey,
+        sentences
+    };
 
 }
 
@@ -83,98 +157,91 @@ async function translateSentences(sentences){
 
 }
 
-function updateProgress(
-    current,
-    total
-){
+async function translateParagraph(
+    paragraph,
+    index,
+    cacheKey,
+    sentences
+) {
 
-    chrome.runtime.sendMessage(
-        {
-            action:"progress",
-            current,
-            total
-        },
-        ()=>{}
-    );
-
-}
-
-async function getCachedTranslation(
-    cacheKey
-){
-
-    const cached =
-    await chrome.storage.local.get(
+    const cachedTranslation =
+    await getCachedTranslation(
         cacheKey
     );
 
-    return cached[cacheKey];
+    if(cachedTranslation){
 
-}
+        console.log(
+            "CACHE HIT:",
+            index
+        );
 
-async function saveCachedTranslation(
-    cacheKey,
-    translation
-){
+        insertTranslation(
+            paragraph,
+            cachedTranslation
+        );
+       
+        return true;
+    }
 
-    await chrome.storage.local.set({
-        [cacheKey]:
-        translation
-    });
-
-}
-
-async function getResumeIndex(){
-
-    const saved =
-    await chrome.storage.local.get(
-        "lastIndex"
+    let finalTranslation =
+    await translateSentences(
+        sentences
     );
 
-    return saved.lastIndex || 0;
+    finalTranslation =
+    normalizeQuotes(
+        finalTranslation
+    );
 
+    if(
+        finalTranslation &&
+        finalTranslation.trim()
+    ){
+
+        await saveCachedTranslation(
+            cacheKey,
+            finalTranslation
+        );
+
+    }
+
+    insertTranslation(
+        paragraph,
+        finalTranslation
+    );
+
+    return false;
 }
 
-async function saveResumeIndex(
-    index
-){
+// ====================
+// UI Helpers
+// ====================
 
-    await chrome.storage.local.set({
-        lastIndex:index
-    });
+function createTranslationElement(text){
 
-}
+    let vi =
+    document.createElement("p");
 
-function getParagraphData(
-    paragraph,
-    index
-){
+    vi.className =
+    "translated-text";
 
-    let englishText =
-    paragraph.innerText.trim();
+    vi.innerText =
+    text;
 
-    const cacheKey =
-    createCacheKey(index);
+    vi.style.color =
+    "#00ff99";
 
-    let sentences =
-    englishText.match(
-        /[^.!?]+[.!?]+|[^.!?]+$/g
-    ) || [englishText];
+    vi.style.fontStyle =
+    "italic";
 
-    return {
-        englishText,
-        cacheKey,
-        sentences
-    };
+    vi.style.marginTop =
+    "5px";
 
-}
+    vi.style.marginBottom =
+    "20px";
 
-function normalizeQuotes(text){
-
-    return text
-        .replace(/"\s+"/g,'" ')
-        .replace(/"\./g,'".')
-        .replace(/\.\s+"/g,'. "');
+    return vi;
 
 }
 
@@ -194,6 +261,26 @@ function insertTranslation(
     );
 
 }
+
+function updateProgress(
+    current,
+    total
+){
+
+    chrome.runtime.sendMessage(
+        {
+            action:"progress",
+            current,
+            total
+        },
+        ()=>{}
+    );
+
+}
+
+// ====================
+// TTS Helpers
+// ====================
 
 function readEnglish(){
 
@@ -327,72 +414,9 @@ function readVietnamese(){
     );
 }
 
-function createCacheKey(index){
-
-    return (
-        location.pathname +
-        "_para_" +
-        index
-    );
-
-}
-
-async function translateParagraph(
-    paragraph,
-    index,
-    cacheKey,
-    sentences
-) {
-
-    const cachedTranslation =
-    await getCachedTranslation(
-        cacheKey
-    );
-
-    if(cachedTranslation){
-
-        console.log(
-            "CACHE HIT:",
-            index
-        );
-
-        insertTranslation(
-            paragraph,
-            cachedTranslation
-        );
-       
-        return true;
-    }
-
-    let finalTranslation =
-    await translateSentences(
-        sentences
-    );
-
-    finalTranslation =
-    normalizeQuotes(
-        finalTranslation
-    );
-
-    if(
-        finalTranslation &&
-        finalTranslation.trim()
-    ){
-
-        await saveCachedTranslation(
-            cacheKey,
-            finalTranslation
-        );
-
-    }
-
-    insertTranslation(
-        paragraph,
-        finalTranslation
-    );
-
-    return false;
-}
+// ====================
+// Initialization
+// ====================
 
 chrome.storage.local.get(
     ["speed"],
@@ -407,6 +431,10 @@ chrome.storage.local.get(
 
     }
 );
+
+// ====================
+// Message Listener
+// ====================
 
 chrome.runtime.onMessage.addListener(
 (message,sender,response)=>{
