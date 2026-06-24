@@ -179,6 +179,15 @@ function getParagraphData(
 
 }
 
+function normalizeQuotes(text){
+
+    return text
+        .replace(/"\s+"/g,'" ')
+        .replace(/"\./g,'".')
+        .replace(/\.\s+"/g,'. "');
+
+}
+
 function readEnglish(){
 
     let text = "";
@@ -359,10 +368,9 @@ async function translateParagraph(
     );
 
     finalTranslation =
-    finalTranslation
-    .replace(/"\s+"/g,'" ')
-    .replace(/"\./g,'".')
-    .replace(/\.\s+"/g,'. "');
+    normalizeQuotes(
+        finalTranslation
+    );
 
     if(
         finalTranslation &&
