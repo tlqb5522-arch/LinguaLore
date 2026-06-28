@@ -110,6 +110,8 @@ async function translateSentences(sentences){
 
     for(const sentence of sentences){
 
+        console.log("Sending request...");
+
         let response =
 
         await fetch(
@@ -125,6 +127,8 @@ async function translateSentences(sentences){
                 })
             }
         );
+
+        console.log("Response received");
 
         if(!response.ok){
 
@@ -159,7 +163,6 @@ async function translateSentences(sentences){
 
 async function translateParagraph(
     paragraph,
-    index,
     cacheKey,
     sentences
 ) {
@@ -173,7 +176,7 @@ async function translateParagraph(
 
         console.log(
             "CACHE HIT:",
-            index
+            cacheKey
         );
 
         insertTranslation(
@@ -594,7 +597,6 @@ chrome.runtime.onMessage.addListener(
 
                 await translateParagraph(
                     p,
-                    index,
                     cacheKey,
                     sentences
                 );
