@@ -275,6 +275,136 @@ async function translateParagraph(
     return true;
 }
 
+async function processSingleParagraph(
+    paragraph,
+    index,
+    totalParagraphs
+){
+
+    if(stopTranslation){
+
+        alert("Đã dừng dịch");
+
+        return false;
+
+    }
+
+    if(
+        paragraph.nextElementSibling &&
+        paragraph.nextElementSibling.classList.contains(
+            "translated-text"
+        )
+    ){
+
+        resumeIndex =
+        index + 1;
+
+        await saveResumeIndex(
+            resumeIndex
+        );
+
+        return true;
+
+    }
+
+    const{
+        englishText,
+        cacheKey,
+        sentences
+    }=
+    getParagraphData(
+        paragraph,
+        index
+    );
+
+    console.log(
+        "Sentence count:",
+        sentences.length
+    );
+
+    try{
+
+        console.log(
+            "Translating:",
+            englishText.substring(0,50)
+        );
+
+        const completed =
+        await translateParagraph(
+            paragraph,
+            cacheKey,
+            sentences
+        );
+
+        if(!completed){
+
+            return false;
+
+        }
+
+        await saveResumeIndex(
+            index + 1
+        );
+
+        updateProgress(
+            index + 1,
+            totalParagraphs
+        );
+
+        return true;
+
+    }
+    catch(error){
+
+        console.error(
+            "TRANSLATE ERROR:",
+            error
+        );
+
+        return true;
+
+    }
+
+}
+
+async function translateAllParagraphs(
+    paragraphs
+){
+
+    resumeIndex =
+    await getResumeIndex();
+
+    for(
+        let index = resumeIndex;
+        index < paragraphs.length;
+        index++
+    ){
+
+        const completed =
+        await processSingleParagraph(
+            paragraphs[index],
+            index,
+            paragraphs.length
+        );
+
+        if(!completed){
+
+            return;
+
+        }
+
+    }
+
+    alert(
+        "Dịch hoàn tất!"
+    );
+
+    chrome.storage.local.remove(
+        "lastIndex"
+    );
+
+}
+
 // ====================
 // TTS Helpers
 // ====================
@@ -503,11 +633,13 @@ chrome.runtime.onMessage.addListener(
 
     if(message.action===ACTIONS.TRANSLATE){
 
-    console.log("Translate button pressed");
+    console.log(
+        "Translate button pressed"
+    );
 
     stopTranslation = false;
 
-    let paragraphs =
+    const paragraphs =
     Array.from(
         document.querySelectorAll(
             ".userstuff p:not(.translated-text)"
@@ -516,120 +648,19 @@ chrome.runtime.onMessage.addListener(
 
     if(paragraphs.length === 0){
 
-        alert("Không tìm thấy nội dung truyện");
+        alert(
+            "Không tìm thấy nội dung truyện"
+        );
 
         return;
 
     }
 
-    (async()=>{
+    translateAllParagraphs(
+        paragraphs
+    ).catch(console.error);
 
-        resumeIndex =
-        await getResumeIndex();
-
-        for(
-            let index = resumeIndex;
-            index < paragraphs.length;
-            index++
-        ){
-            
-            const p =
-            paragraphs[index];
-
-            if(stopTranslation){
-
-                alert("Đã dừng dịch");
-
-                return;
-
-            }
-
-            if(
-                p.nextElementSibling &&
-                p.nextElementSibling.classList.contains(
-                    "translated-text"
-                )
-            ){
-
-                resumeIndex = index + 1;
-
-                await saveResumeIndex(
-                    resumeIndex
-                );
-
-                continue;
-            }
-
-            const {
-                englishText,
-                cacheKey,
-                sentences
-            } =
-            getParagraphData(
-                p,
-                index
-            );
-            
-            console.log(
-                "Sentence count:",
-                sentences.length
-            );
-
-            try{
-
-                console.log(
-                    "Translating:",
-                    englishText.substring(0,50)
-                );
-
-                const completed =
-                await translateParagraph(
-                    p,
-                    cacheKey,
-                    sentences
-                );
-
-                if (!completed) {
-                    return;
-                }
-
-                resumeIndex =
-                index + 1;
-
-                await saveResumeIndex(
-                    resumeIndex
-                );
-
-                updateProgress(
-                    index + 1,
-                    paragraphs.length
-                );
-
-            }
-            catch(error){
-
-                console.error(
-                    "TRANSLATE ERROR:",
-                    error
-                );
-            
-            }
-
-        }
-
-        alert(
-            "Dịch hoàn tất!"
-        );
-
-        chrome.storage.local.remove(
-            "lastIndex"
-        );
-
-    })();
-
-    return;
 }
-
 
     if(message.action===ACTIONS.READ){
         readEnglish();
