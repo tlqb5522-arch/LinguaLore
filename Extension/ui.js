@@ -53,11 +53,17 @@ function updateProgress(
 
     chrome.runtime.sendMessage(
         {
-            action:"progress",
+            action: "progress",
             current,
             total
         },
-        ()=>{}
+        () => {
+
+            if (chrome.runtime.lastError) {
+                return;
+            }
+
+        }
     );
 
 }
