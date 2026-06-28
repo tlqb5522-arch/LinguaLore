@@ -64,6 +64,12 @@ function postProcessTranslation(text){
         return text;
     }
 
+    text =
+    text.replace(
+        /^Bây giờ hoàn thành!?$/i,
+        "Đã hoàn thành!"
+    );
+
     return text;
 
 }
