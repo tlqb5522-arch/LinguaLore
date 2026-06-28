@@ -120,12 +120,20 @@ async function translateSentences(sentences){
 
     for(const sentence of sentences){
 
+        if (stopTranslation) {
+            break;
+        }
+
         console.log("Sending request...");
 
         const data =
         await requestTranslation(
             sentence
         );
+
+        if (stopTranslation) {
+            break;
+        }
 
         console.log(
             "Translated:",
@@ -177,6 +185,10 @@ async function translateParagraph(
         sentences
     );
 
+    if (stopTranslation) {
+        return false;
+    }
+
     finalTranslation =
     normalizeQuotes(
         finalTranslation
@@ -194,12 +206,16 @@ async function translateParagraph(
 
     }
 
+    if (stopTranslation) {
+        return false;
+    }
+
     insertTranslation(
         paragraph,
         finalTranslation
     );
 
-    return false;
+    return true;
 }
 
 // ====================
@@ -436,8 +452,14 @@ chrome.runtime.onMessage.addListener(
 
     let paragraphs =
     Array.from(
-        document.querySelectorAll(".userstuff p")
+        document.querySelectorAll(
+            ".userstuff p:not(.translated-text)"
+        )
     );
+
+    paragraphs.forEach((p, i) => {
+        console.log(i, p.className, p.innerText.substring(0, 30));
+    });
 
     if(paragraphs.length === 0){
 
@@ -480,6 +502,13 @@ chrome.runtime.onMessage.addListener(
                     "translated-text"
                 )
             ){
+
+                resumeIndex = index + 1;
+
+                await saveResumeIndex(
+                    resumeIndex
+                );
+
                 continue;
             }
 
@@ -516,11 +545,16 @@ chrome.runtime.onMessage.addListener(
                     englishText.substring(0,50)
                 );
 
+                const completed =
                 await translateParagraph(
                     p,
                     cacheKey,
                     sentences
                 );
+
+                if (!completed) {
+                    return;
+                }
 
                 resumeIndex =
                 index + 1;
