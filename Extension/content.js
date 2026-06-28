@@ -58,6 +58,16 @@ function normalizeQuotes(text){
 
 }
 
+function postProcessTranslation(text){
+
+    if(!text){
+        return text;
+    }
+
+    return text;
+
+}
+
 function splitSentences(text){
 
     return (
@@ -208,6 +218,11 @@ async function translateParagraph(
 
     finalTranslation =
     normalizeQuotes(
+        finalTranslation
+    );
+
+    finalTranslation =
+    postProcessTranslation(
         finalTranslation
     );
 
