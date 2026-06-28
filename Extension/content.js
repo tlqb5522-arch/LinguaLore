@@ -80,6 +80,16 @@ function normalizeQuotes(text){
 
 }
 
+function splitSentences(text){
+
+    return (
+        text.match(
+            /[^.!?]+[.!?]+|[^.!?]+$/g
+        ) || [text]
+    );
+
+}
+
 function getParagraphData(
     paragraph,
     index
@@ -92,9 +102,9 @@ function getParagraphData(
     createCacheKey(index);
 
     let sentences =
-    englishText.match(
-        /[^.!?]+[.!?]+|[^.!?]+$/g
-    ) || [englishText];
+    splitSentences(
+        englishText
+    );
 
     return {
         englishText,
