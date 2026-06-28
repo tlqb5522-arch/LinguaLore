@@ -23,6 +23,7 @@
     "matches": ["<all_urls>"],
     "js": [
       "cache.js",
+      "ui.js",
       "content.js"
     ]
   }
