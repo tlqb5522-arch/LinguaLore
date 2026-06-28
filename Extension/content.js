@@ -151,35 +151,10 @@ async function translateSentences(sentences){
 
         console.log("Sending request...");
 
-        let response =
-
-        await fetch(
-            "http://127.0.0.1:5000/translate",
-            {
-                method:"POST",
-                headers:{
-                    "Content-Type":
-                    "application/json"
-                },
-                body:JSON.stringify({
-                    text: sentence
-                })
-            }
+        const data =
+        await requestTranslation(
+            sentence
         );
-
-        console.log("Response received");
-
-        if(!response.ok){
-
-            throw new Error(
-                `HTTP ${response.status}`
-            );
-
-        }
-
-        let data =
-
-        await response.json();
 
         console.log(
             "Translated:",
