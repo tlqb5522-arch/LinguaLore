@@ -58,17 +58,36 @@ function normalizeQuotes(text){
 
 }
 
-function postProcessTranslation(text){
+function postProcessTranslation(text) {
 
-    if(!text){
+    if (!text) {
         return text;
     }
 
-    text =
-    text.replace(
-        /^Bây giờ hoàn thành!?$/i,
-        "Đã hoàn thành!"
-    );
+    const rules = [
+
+        // ==========================
+        // AO3 Status
+        // ==========================
+
+        {
+            id: 1,
+            category: "AO3 Status",
+            description: "NOW COMPLETE!",
+            from: /^Bây giờ hoàn thành!?$/i,
+            to: "Đã hoàn thành!"
+        }
+
+    ];
+
+    for (const rule of rules) {
+
+        text = text.replace(
+            rule.from,
+            rule.to
+        );
+
+    }
 
     return text;
 
