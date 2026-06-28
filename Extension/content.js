@@ -104,6 +104,45 @@ function getParagraphData(
 
 }
 
+async function requestTranslation(
+    text
+){
+
+    console.log(
+        "Sending request..."
+    );
+
+    const response =
+    await fetch(
+        "http://127.0.0.1:5000/translate",
+        {
+            method:"POST",
+            headers:{
+                "Content-Type":
+                "application/json"
+            },
+            body:JSON.stringify({
+                text
+            })
+        }
+    );
+
+    console.log(
+        "Response received"
+    );
+
+    if(!response.ok){
+
+        throw new Error(
+            `HTTP ${response.status}`
+        );
+
+    }
+
+    return await response.json();
+
+}
+
 async function translateSentences(sentences){
 
     let translatedSentences = [];
