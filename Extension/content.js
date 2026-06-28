@@ -1,4 +1,21 @@
 console.log("AO3 Translator content.js loaded");
+const ACTIONS = {
+    TRANSLATE: "translate",
+    STOP_TRANSLATION: "stopTranslation",
+
+    READ: "read",
+    READ_VI: "readVi",
+
+    PAUSE: "pause",
+    RESUME: "resume",
+    STOP: "stop",
+
+    SET_SPEED: "setSpeed",
+
+    CLEAR_TRANSLATION: "clearTranslation",
+
+    PROGRESS: "progress"
+};
 let stopTranslation = false;
 let resumeIndex = 0;
 let readingRate = 1.0;
@@ -381,7 +398,7 @@ chrome.runtime.onMessage.addListener(
     
     console.log("Received message:", message);
 
-    if(message.action==="pause"){
+    if(message.action===ACTIONS.PAUSE){
 
         if(speechSynthesis.speaking){
             speechSynthesis.pause();
@@ -391,7 +408,7 @@ chrome.runtime.onMessage.addListener(
         return;
     }        
      
-    if(message.action==="stopTranslation"){
+    if(message.action===ACTIONS.STOP_TRANSLATION){
 
         console.log(
             "STOP MESSAGE RECEIVED"
@@ -402,7 +419,7 @@ chrome.runtime.onMessage.addListener(
         return;
     }   
 
-    if(message.action==="resume"){
+    if(message.action===ACTIONS.RESUME){
 
         if(speechSynthesis.paused){
 
@@ -414,7 +431,7 @@ chrome.runtime.onMessage.addListener(
 
     }
 
-    if(message.action==="stop"){
+    if(message.action===ACTIONS.STOP){
 
         speechSynthesis.cancel();
 
@@ -422,7 +439,7 @@ chrome.runtime.onMessage.addListener(
 
     }
 
-    if(message.action==="setSpeed"){
+    if(message.action===ACTIONS.SET_SPEED){
 
         readingRate =
         message.speed;
@@ -435,7 +452,7 @@ chrome.runtime.onMessage.addListener(
 
     }
     
-    if(message.action==="clearTranslation"){
+    if(message.action===ACTIONS.CLEAR_TRANSLATION){
 
     document
     .querySelectorAll(".translated-text")
@@ -444,7 +461,7 @@ chrome.runtime.onMessage.addListener(
     return;
 }
 
-    if(message.action==="translate"){
+    if(message.action===ACTIONS.TRANSLATE){
 
     console.log("Translate button pressed");
 
@@ -457,10 +474,6 @@ chrome.runtime.onMessage.addListener(
         )
     );
 
-    paragraphs.forEach((p, i) => {
-        console.log(i, p.className, p.innerText.substring(0, 30));
-    });
-
     if(paragraphs.length === 0){
 
         alert("Không tìm thấy nội dung truyện");
@@ -468,11 +481,6 @@ chrome.runtime.onMessage.addListener(
         return;
 
     }
-
-    console.log(
-        "Paragraph count:",
-        paragraphs.length
-    );
 
     (async()=>{
 
@@ -525,17 +533,6 @@ chrome.runtime.onMessage.addListener(
             console.log(
                 "Sentence count:",
                 sentences.length
-            );
-            
-            sentences.forEach(
-                (s,i)=>{
-                    
-                    console.log(
-                        `Sentence ${i}:`,
-                        JSON.stringify(s)
-                    );
-                
-                }
             );
 
             try{
@@ -594,12 +591,12 @@ chrome.runtime.onMessage.addListener(
 }
 
 
-    if(message.action==="read"){
+    if(message.action===ACTIONS.READ){
         readEnglish();
         return;
     }
 
-if(message.action==="readVi"){
+if(message.action===ACTIONS.READ_VI){
     
     readVietnamese();
         
