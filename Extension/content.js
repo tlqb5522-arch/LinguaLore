@@ -206,8 +206,133 @@ async function translateSentences(sentences){
 
 }
 
+function createReportId(
+    index
+){
+
+    return `${location.pathname}_${index}`;
+
+}
+
+async function saveTranslationReport(
+    reportData
+){
+
+    const STORAGE_KEY =
+    "translationReports";
+
+    const result =
+    await chrome.storage.local.get(
+        STORAGE_KEY
+    );
+
+    const reports =
+    result[STORAGE_KEY] || [];
+
+    const existed =
+    reports.find(
+        report =>
+        report.id === reportData.id
+    );
+
+    if(existed){
+
+        console.log(
+            "Report already exists."
+        );
+
+        return;
+
+    }
+
+    reports.push(
+        reportData
+    );
+
+    await chrome.storage.local.set({
+
+        [STORAGE_KEY]:
+        reports
+
+    });
+
+    console.log(
+        "Translation reported:",
+        reportData.id
+    );
+
+}
+
+function attachReportButton(
+    container,
+    reportData
+){
+
+    const reportButton =
+    document.createElement("button");
+
+    reportButton.className =
+    "report-button";
+
+    reportButton.innerText =
+    "🚩";
+
+    reportButton.title =
+    "Report Translation";
+
+    reportButton.style.position =
+    "absolute";
+
+    reportButton.style.top =
+    "0";
+
+    reportButton.style.right =
+    "0";
+
+    reportButton.style.border =
+    "none";
+
+    reportButton.style.background =
+    "transparent";
+
+    reportButton.style.cursor =
+    "pointer";
+
+    reportButton.style.opacity =
+    "0.3";
+
+    reportButton.onmouseenter =
+    () => {
+
+        reportButton.style.opacity = "1";
+
+    };
+
+    reportButton.onmouseleave =
+    () => {
+
+        reportButton.style.opacity = "0.3";
+
+    };
+
+    reportButton.onclick =
+    async () => {
+
+        await saveTranslationReport(
+            reportData
+        );
+
+    };
+
+    container.appendChild(
+        reportButton
+    );
+
+}
+
 async function translateParagraph(
     paragraph,
+    index,
     cacheKey,
     sentences
 ) {
@@ -224,11 +349,35 @@ async function translateParagraph(
             cacheKey
         );
 
+        const container =
         insertTranslation(
             paragraph,
             cachedTranslation
         );
-       
+
+        attachReportButton(
+            container,
+            {
+                id:
+                createReportId(index),
+
+                url:
+                location.pathname,
+
+                english:
+                paragraph.innerText,
+
+                vietnamese:
+                finalTranslation,
+
+                paragraphIndex:
+                index,
+
+                timestamp:
+                Date.now()
+            }
+        );
+
         return true;
     }
 
@@ -267,9 +416,33 @@ async function translateParagraph(
         return false;
     }
 
+    const container =
     insertTranslation(
         paragraph,
         finalTranslation
+    );
+
+    attachReportButton(
+        container,
+        {
+            id:
+            createReportId(index),
+
+            url:
+            location.pathname,
+
+            english:
+            paragraph.innerText,
+
+            vietnamese:
+            cachedTranslation,
+
+            paragraphIndex:
+            index,
+
+            timestamp:
+            Date.now()
+        }
     );
 
     return true;
@@ -332,6 +505,7 @@ async function processSingleParagraph(
         const completed =
         await translateParagraph(
             paragraph,
+            index,
             cacheKey,
             sentences
         );
@@ -539,6 +713,19 @@ function readVietnamese(){
     speechSynthesis.speak(
         speech
     );
+}
+
+async function viewReports(){
+
+    const result =
+    await chrome.storage.local.get(
+        "translationReports"
+    );
+
+    console.log(
+        result.translationReports
+    );
+
 }
 
 // ====================

@@ -4,7 +4,16 @@
 
 function createTranslationElement(text){
 
-    let vi =
+    const container =
+    document.createElement("div");
+
+    container.className =
+    "translated-container";
+
+    container.style.position =
+    "relative";
+
+    const vi =
     document.createElement("p");
 
     vi.className =
@@ -25,7 +34,11 @@ function createTranslationElement(text){
     vi.style.marginBottom =
     "20px";
 
-    return vi;
+    container.appendChild(
+        vi
+    );
+
+    return container;
 
 }
 
@@ -34,15 +47,17 @@ function insertTranslation(
     text
 ){
 
-    const vi =
+    const element =
     createTranslationElement(
         text
     );
 
     paragraph.insertAdjacentElement(
         "afterend",
-        vi
+        element
     );
+
+    return element;
 
 }
 

@@ -168,6 +168,15 @@ document.getElementById("stopTranslateBtn")
 
 document
 .getElementById(
+    "viewReports"
+)
+.addEventListener(
+    "click",
+    viewReports
+);
+
+document
+.getElementById(
     "clearCacheBtn"
 )
 .addEventListener(
