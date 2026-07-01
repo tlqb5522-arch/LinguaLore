@@ -229,25 +229,30 @@ async function saveTranslationReport(
     const reports =
     result[STORAGE_KEY] || [];
 
-    const existed =
-    reports.find(
-        report =>
-        report.id === reportData.id
-    );
-
-    if(existed){
+    if(
+        reports.some(
+            report =>
+            report.id === reportData.id
+        )
+    ){
 
         console.log(
             "Report already exists."
         );
 
-        return;
+        return false;
 
     }
+
+    console.log("===== BEFORE PUSH =====");
+    console.log(reports);
 
     reports.push(
         reportData
     );
+
+    console.log("===== AFTER PUSH =====");
+    console.log(reports);
 
     await chrome.storage.local.set({
 
@@ -256,10 +261,20 @@ async function saveTranslationReport(
 
     });
 
+    const verify =
+    await chrome.storage.local.get(
+        STORAGE_KEY
+    );
+
+    console.log("===== VERIFY =====");
+    console.log(verify);
+
     console.log(
         "Translation reported:",
-        reportData.id
+        reportData
     );
+
+    return true;
 
 }
 
@@ -318,16 +333,39 @@ function attachReportButton(
     reportButton.onclick =
     async () => {
 
+        const issue =
+        prompt(
+            "Nhập cụm từ hoặc lỗi cần báo (không bắt buộc):"
+        );
+
+        if(issue === null){
+
+            return;
+
+        }
+
+        const finalReport = {
+
+            ...reportData,
+
+            issue:
+            issue.trim()
+
+        };
+
         await saveTranslationReport(
-            reportData
+            finalReport
+        );
+
+        alert(
+            "🚩 Đã lưu report!"
         );
 
     };
 
-    container.appendChild(
-        reportButton
-    );
-
+container.appendChild(
+    reportButton
+);
 }
 
 async function translateParagraph(
@@ -368,7 +406,7 @@ async function translateParagraph(
                 paragraph.innerText,
 
                 vietnamese:
-                finalTranslation,
+                cachedTranslation,
 
                 paragraphIndex:
                 index,
@@ -435,7 +473,7 @@ async function translateParagraph(
             paragraph.innerText,
 
             vietnamese:
-            cachedTranslation,
+            finalTranslation,
 
             paragraphIndex:
             index,

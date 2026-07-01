@@ -207,3 +207,53 @@ document
 
     }
 );
+
+async function viewReports(){
+
+    document
+    .getElementById("mainView")
+    .classList.add("hidden");
+
+    document
+    .getElementById("reportView")
+    .classList.add("active");
+
+    const {
+        translationReports = []
+    } =
+    await chrome.storage.local.get(
+        "translationReports"
+    );
+
+    await updateReportCount();
+
+    console.log(
+        "REPORTS:",
+        translationReports
+    );
+
+    alert(
+        `Có ${translationReports.length} report`
+    );
+
+}
+
+async function updateReportCount(){
+
+    const {
+        translationReports = []
+    } =
+    await chrome.storage.local.get(
+        "translationReports"
+    );
+
+    document
+    .getElementById(
+        "reportCount"
+    )
+    .innerText =
+    translationReports.length;
+
+}
+
+updateReportCount();

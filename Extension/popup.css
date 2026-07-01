@@ -84,3 +84,21 @@ h2{
     margin-bottom:12px;
     color:#2ecc71;
 }
+
+#reportView{
+
+    display:none;
+
+}
+
+#reportView.active{
+
+    display:block;
+
+}
+
+#mainView.hidden{
+
+    display:none;
+
+}
