@@ -1,12 +1,19 @@
 Dự án: LinguaLore
 
-Phiên bản: Draft 1.0
+Phiên bản: 1.0
 
-Trạng thái: Draft
+Trạng thái: Bản nháp
+
+Dành cho
+- System Architect
+- Project Maintainer
+- Future Contributor
+
+Lời mở đầu
+Book này xác định kiến trúc tổng thể của LinguaLore ở mức khái niệm. Tài liệu mô tả cách hệ thống được tổ chức, các tầng kiến trúc, trách nhiệm của từng thành phần và những nguyên tắc phụ thuộc giữa chúng. Book này không đi vào chi tiết cách hiện thực của từng domain hay module. Những nội dung đó sẽ được trình bày trong các Book kiến trúc chuyên biệt.
 
 1. Mục đích
 1.1 Mục tiêu
-
 Tài liệu này định nghĩa kiến trúc tổng thể của hệ thống LinguaLore.
 
 Nội dung bao gồm:
@@ -21,15 +28,14 @@ Khả năng mở rộng của hệ thống
 Tài liệu này không mô tả chi tiết cách hiện thực từng module. Những nội dung đó sẽ được trình bày trong các Book tiếp theo.
 
 1.2 Đối tượng
-
 Tài liệu này dành cho:
 
 Chủ dự án
 Người phát triển
 Người đóng góp
 AI Assistant tham gia phát triển dự án
-1.3 Phạm vi
 
+1.3 Phạm vi
 Book này mô tả kiến trúc của toàn bộ nền tảng LinguaLore.
 
 Kiến trúc không giới hạn ở:
@@ -41,7 +47,6 @@ English → Vietnamese
 Mọi quyết định kiến trúc phải hướng tới khả năng mở rộng trong tương lai.
 
 2. Tầm nhìn kiến trúc
-
 LinguaLore là một Nền tảng Đọc Truyện Hỗ trợ bởi AI.
 
 Mục tiêu chính của hệ thống không phải dịch thuật.
@@ -55,9 +60,8 @@ Trong LinguaLore:
 Dịch thuật là phương tiện.
 Trải nghiệm đọc là đích đến.
 
-3. Nguyên tắc thiết kế
+3. Nguyên tắc kiến trúc
 3.1 Reading First
-
 Mọi thành phần trong hệ thống đều phải phục vụ trải nghiệm đọc.
 
 Ví dụ:
@@ -72,7 +76,6 @@ khả năng tiếp tục đọc
 Đây là tiêu chí ưu tiên cao nhất.
 
 3.2 AI có thể thay thế
-
 LinguaLore không được phụ thuộc vào bất kỳ mô hình AI nào.
 
 Ví dụ:
@@ -88,7 +91,6 @@ Các mô hình Cloud
 Việc thay đổi mô hình AI không được làm thay đổi kiến trúc hệ thống.
 
 3.3 Độc lập với nguồn dữ liệu
-
 Truyện có thể đến từ nhiều nguồn khác nhau.
 
 Ví dụ:
@@ -104,7 +106,6 @@ Manga (tương lai)
 Sau khi được nhập vào hệ thống, mọi nguồn đều phải được chuyển thành cùng một mô hình dữ liệu thống nhất.
 
 3.4 Chất lượng dựa trên tri thức
-
 LinguaLore không coi AI là nguồn duy nhất tạo nên chất lượng bản dịch.
 
 Chất lượng bản dịch được xây dựng từ nhiều lớp tri thức:
@@ -118,7 +119,6 @@ User Reports
 AI chỉ là một thành phần trong toàn bộ hệ thống.
 
 3.5 Một thành phần - Một trách nhiệm
-
 Mỗi module chỉ đảm nhận một vai trò rõ ràng.
 
 Ví dụ:
@@ -201,7 +201,6 @@ Backup
 
 5. Trách nhiệm của từng tầng
 5.1 Presentation Layer
-
 Đây là tầng giao tiếp với người dùng.
 
 Chịu trách nhiệm:
@@ -217,8 +216,8 @@ Không được phép:
 thực hiện dịch
 xử lý Rule
 gọi AI trực tiếp
-5.2 Application Layer
 
+5.2 Application Layer
 Là tầng điều phối toàn bộ hệ thống.
 
 Chịu trách nhiệm:
@@ -232,7 +231,6 @@ quản lý Plugin
 Đây là trung tâm điều phối của LinguaLore.
 
 5.3 Intelligence Layer
-
 Đây là tầng tạo nên giá trị cốt lõi của sản phẩm.
 
 Bao gồm:
@@ -247,7 +245,6 @@ Context Builder
 Phần lớn sự cải thiện chất lượng bản dịch sẽ diễn ra tại tầng này.
 
 5.4 AI Layer
-
 Chỉ chịu trách nhiệm giao tiếp với mô hình AI.
 
 Bao gồm:
@@ -278,7 +275,6 @@ Backup
 Đây là tầng có mức phụ thuộc thấp nhất.
 
 6. Thành phần cốt lõi
-
 Các thành phần sau tạo nên bản sắc của LinguaLore.
 
 Reader
@@ -294,7 +290,6 @@ Quality Analyzer
 Các thành phần này phải hoạt động độc lập với nền tảng.
 
 7. Thành phần mở rộng
-
 Các thành phần sau không thuộc Core.
 
 Ví dụ:
@@ -308,7 +303,6 @@ Comic Importer (Future)
 Nhiệm vụ của chúng chỉ là chuyển đổi dữ liệu thành Document.
 
 8. Quy tắc phụ thuộc
-
 Luồng phụ thuộc hợp lệ:
 
 Presentation
@@ -330,7 +324,6 @@ AI Layer điều khiển Reader
 Mọi giao tiếp đều phải thông qua Application Layer.
 
 9. Luồng dữ liệu
-
 Nguồn truyện
 ↓
 Importer / Connector
@@ -354,12 +347,11 @@ Glossary
 Translation Memory
 Character Memory
 Quality Analyzer
-10. Khả năng mở rộng
 
+10. Khả năng mở rộng
 LinguaLore phải hỗ trợ mở rộng theo ba hướng độc lập.
 
 10.1 Nguồn dữ liệu
-
 Ví dụ:
 
 AO3
@@ -387,7 +379,6 @@ Mỗi cặp ngôn ngữ có thể sở hữu Rule, Glossary và Translation Memo
 Có thể thay thế mô hình AI mà không làm thay đổi các tầng phía trên.
 
 11. Ràng buộc kiến trúc
-
 Các nguyên tắc sau là bắt buộc.
 
 Logic nghiệp vụ không được nằm trong giao diện.
@@ -398,7 +389,6 @@ Rule Engine không phụ thuộc mô hình AI.
 Reader chỉ làm việc với Document.
 
 12. Ngoài phạm vi
-
 Book này không mô tả:
 
 Document Model
@@ -409,4 +399,5 @@ Database Schema
 Plugin API
 Translation Memory Structure
 
-Các nội dung trên sẽ được trình bày trong các Book tiếp theo.
+Tóm tắt
+Book này xác định kiến trúc tổng thể của LinguaLore, bao gồm các tầng, thành phần cốt lõi, quy tắc phụ thuộc và định hướng mở rộng. Tài liệu chỉ mô tả kiến trúc ở mức tổng quan, không đi vào chi tiết từng thành phần. Các Book tiếp theo sẽ lần lượt định nghĩa từng domain kiến trúc dựa trên nền tảng này.

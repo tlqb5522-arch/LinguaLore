@@ -1,7 +1,7 @@
 @echo off
 title AO3 Translator Server
 
-cd /d D:\AO3Translator\Backend
+cd /d "%~dp0Backend"
 
 call venv\Scripts\activate
 

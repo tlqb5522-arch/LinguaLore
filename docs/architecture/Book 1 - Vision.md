@@ -1,16 +1,17 @@
-Project: LinguaLore
+Dự án: LinguaLore
 
-Status: Draft
+Phiên bản: 1.0
 
-Audience
+Trạng thái: Bản nháp
 
-Project Maintainer
-Future Contributors
-System Architects
+Dành cho
+- System Architect
+- Project Maintainer
+- Future Contributor
 
 ---
 
-Purpose
+Mục đích
 
 Tài liệu này xác định tầm nhìn dài hạn của dự án LinguaLore.
 
@@ -20,7 +21,7 @@ Tài liệu này không mô tả giải pháp kỹ thuật, công nghệ hay cá
 
 ---
 
-Vision
+Tầm nhìn
 
 LinguaLore hướng tới việc giúp người dùng có thể đọc và thưởng thức mọi câu chuyện bất kể rào cản ngôn ngữ.
 
@@ -32,7 +33,7 @@ Mọi quyết định trong dự án đều hướng tới việc xây dựng m�
 
 ---
 
-Product Identity
+Bản sắc sản phẩm
 
 LinguaLore là một AI Story Reading Platform.
 
@@ -44,7 +45,7 @@ Hệ thống được thiết kế để người dùng tập trung vào câu ch
 
 ---
 
-Core Values
+Giá trị cốt lõi
 
 Trải nghiệm đọc quan trọng hơn bản thân việc dịch.
 Chất lượng quan trọng hơn số lượng.
@@ -55,7 +56,7 @@ Mọi quyết định đều dựa trên bằng chứng thay vì giả định.
 
 ---
 
-Long-term Direction
+Định hướng dài hạn
 
 LinguaLore được xây dựng như một nền tảng độc lập với nguồn dữ liệu, ngôn ngữ và mô hình AI.
 
@@ -63,7 +64,7 @@ Trong dài hạn, hệ thống có thể hỗ trợ nhiều nguồn nội dung, 
 
 ---
 
-Guiding Principle
+Nguyên lý định hướng
 
 Công nghệ sẽ thay đổi.
 
@@ -77,8 +78,14 @@ Những tri thức dịch thuật đã được kiểm chứng phải luôn có 
 
 ---
 
-Design Motto
+Khẩu hiệu
 
 "Beyond Language. Into Stories."
 
 LinguaLore tin rằng mọi câu chuyện đều xứng đáng được đọc. Công nghệ chỉ là cây cầu giúp người đọc bước qua rào cản ngôn ngữ để đến với thế giới của tác phẩm.
+
+---
+
+Tóm tắt
+
+Book này xác định tầm nhìn, bản sắc và các giá trị cốt lõi của LinguaLore. Những nội dung này là nền tảng định hướng cho toàn bộ kiến trúc và các quyết định phát triển của dự án. Các Book tiếp theo sẽ chuyển từ "vì sao hệ thống tồn tại" sang "hệ thống được tổ chức như thế nào".
